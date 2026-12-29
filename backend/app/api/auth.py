@@ -4,7 +4,6 @@ from sqlalchemy.orm import Session
 from app.database.database import get_db
 from app.schemas.user import UserCreate, UserResponse, UserLogin, Token
 from app.services.auth_service import register_user, login_user
-from fastapi.security import OAuth2PasswordRequestForm
 
 
 router = APIRouter(
@@ -21,7 +20,6 @@ def register(
     user: UserCreate,
     db: Session = Depends(get_db)
 ):
-
     try:
         return register_user(db, user)
 
@@ -30,21 +28,21 @@ def register(
             status_code=400,
             detail=str(e)
         )
-        
+
+
 @router.post(
     "/login",
     response_model=Token
 )
 def login(
-    form_data: OAuth2PasswordRequestForm = Depends(),
+    user: UserLogin,
     db: Session = Depends(get_db)
 ):
-
     try:
         return login_user(
             db,
-            form_data.username,
-            form_data.password
+            user.email,
+            user.password
         )
 
     except Exception as e:
